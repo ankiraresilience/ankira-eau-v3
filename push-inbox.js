@@ -9,7 +9,7 @@ async function request(action,body={}){
 const db=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ankira-inbox',1);r.onupgradeneeded=()=>r.result.createObjectStore('messages',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=reject});
 async function op(mode,fn){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('messages',mode),r=fn(t.objectStore('messages'));t.oncomplete=()=>{d.close();resolve(r.result)};t.onerror=()=>{d.close();reject(t.error)}})}
 async function draw(){const items=(await op('readonly',s=>s.getAll())).sort((a,b)=>b.date-a.date), filter=$('inboxFilter').value;const list=$('inboxList');list.replaceChildren();$('inboxCount').textContent=items.filter(x=>!x.read).length;
-for(const x of items.filter(x=>filter==='all'||x.kind===filter)){const card=document.createElement('div');card.className='item';const title=document.createElement('strong');title.textContent=(x.read?'':'● ')+x.title;const p=document.createElement('p');p.textContent=x.message;const small=document.createElement('p');small.className='mini';small.textContent=x.kind+' · '+new Date(x.date).toLocaleString('fr-FR');const b=document.createElement('button');b.className='btn secondary small';b.textContent=x.read?'Supprimer':'Marquer comme lu';b.onclick=async()=>{await op('readwrite',s=>x.read?s.delete(x.id):s.put({...x,read:true}));draw()};card.append(title,p,small,b);list.append(card)}
+for(const x of items.filter(x=>filter==='all'||x.kind===filter)){const card=document.createElement('div');card.className='item';const title=document.createElement('strong');title.textContent=(x.read?'':'● ')+x.title;const p=document.createElement('p');p.textContent=x.message;const small=document.createElement('p');small.className='mini';small.textContent=x.kind+' · '+new Date(x.date).toLocaleString('fr-FR');const b=document.createElement('button');b.className='btn secondary small';b.textContent=x.read?'Supprimer':'Marquer comme lu';b.onclick=async()=>{if(!x.read)window.AnkiraTelemetry?.track('notification_opened','inbox',{notification_id:x.id,source:'inbox'});await op('readwrite',s=>x.read?s.delete(x.id):s.put({...x,read:true}));draw()};card.append(title,p,small,b);if(x.kind==='defi'){let progress={};try{progress=JSON.parse(localStorage.getItem('ankira-challenge-progress')||'{}')}catch{}const stage=progress[x.id]||'new',start=document.createElement('button'),done=document.createElement('button');start.className='btn secondary small';done.className='btn small';start.textContent=stage==='new'?'Commencer le défi':stage==='started'?'Défi commencé':'Reprendre le défi';done.textContent=stage==='completed'?'✓ Défi déclaré réalisé':'Marquer comme réalisé';start.disabled=stage==='started';done.disabled=stage==='completed';const change=next=>{progress[x.id]=next;localStorage.setItem('ankira-challenge-progress',JSON.stringify(progress));window.AnkiraTelemetry?.challenge(x.id,next);draw()};start.onclick=()=>change('started');done.onclick=()=>change('completed');card.append(start,done)}list.append(card)}
 if(!list.children.length)list.textContent='Aucun message dans cette catégorie.'}
 async function add(x){await op('readwrite',s=>s.put(x));await draw()}
 const status=(t,kind='info')=>{ $('pushStatus').textContent=t; $('pushStatus').dataset.state=kind; };
@@ -52,7 +52,7 @@ async function activate(){
  const {token}=await request('subscribe',{postal,subscription:sub.toJSON(),token:localStorage.getItem('ankira-push-token'),alerts_enabled:true,challenges_enabled:true,advice_enabled:true});
  if(typeof token!=='string'||!token)throw Error('Le serveur n’a pas confirmé votre inscription.');
  localStorage.setItem('ankira-push-postal',postal);localStorage.setItem('ankira-push-token',token);
- $('pushToken').textContent=token;status('✓ Notifications activées pour '+postal+'. Votre inscription est confirmée.','success');
+ $('pushToken').textContent=token;window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();status('✓ Notifications activées pour '+postal+'. Votre inscription est confirmée.','success');
  }catch(e){status('Activation non confirmée : '+e.message,'error');}finally{buttons(false)}
 }
 $('pushActivate').onclick=activate;
@@ -66,7 +66,7 @@ $('pushOff').onclick=async()=>{if(busy)return;buttons(true);try{
  const token=localStorage.getItem('ankira-push-token');
  if(token)await request('unsubscribe',{token});
  if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){const sub=await reg.pushManager.getSubscription();if(sub)await timeout(sub.unsubscribe(),10000,'Désinscription locale non confirmée.');}}
- localStorage.removeItem('ankira-push-token');$('pushToken').textContent='Non inscrit';status('Notifications désactivées.','success');
+ localStorage.removeItem('ankira-push-token');window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();$('pushToken').textContent='Non inscrit';status('Notifications désactivées.','success');
 }catch(e){status('Désactivation non confirmée : '+e.message,'error')}finally{buttons(false)}};
 $('pushDemo').onclick=()=>add({id:crypto.randomUUID(),title:'TEST — Vent violent',message:'Exercice de démonstration, aucune alerte réelle.',kind:'alerte',date:Date.now()}).then(()=>status('Message de test ajouté à votre boîte.'));
 $('inboxFilter').onchange=draw;
