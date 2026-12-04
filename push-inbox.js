@@ -52,11 +52,11 @@ async function activate(){
  const {token}=await request('subscribe',{postal,subscription:sub.toJSON(),token:localStorage.getItem('ankira-push-token'),alerts_enabled:true,challenges_enabled:true,advice_enabled:true});
  if(typeof token!=='string'||!token)throw Error('Le serveur n’a pas confirmé votre inscription.');
  localStorage.setItem('ankira-push-postal',postal);localStorage.setItem('ankira-push-token',token);window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));
- $('pushToken').textContent=token;window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();status('✓ Notifications activées pour '+postal+'. Votre inscription est confirmée.','success');
+ window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();status('✓ Notifications activées pour '+postal+'. Votre inscription est confirmée.','success');
  }catch(e){status('Activation non confirmée : '+e.message,'error');window.dispatchEvent(new CustomEvent('ankira-push-error',{detail:e.message}));}finally{buttons(false)}
 }
 $('pushActivate').onclick=activate;
-$('pushToken').textContent=localStorage.getItem('ankira-push-token')||'Non inscrit';buttons(false);
+buttons(false);
 if('Notification' in window){
  if(Notification.permission==='denied'){help(true);status('Notifications bloquées. Consultez l’aide ci-dessous.','error')}
  else if(localStorage.getItem('ankira-push-token')&&Notification.permission==='granted')status('Inscription précédemment confirmée. Vous pouvez actualiser vos préférences.');
@@ -66,10 +66,8 @@ $('pushOff').onclick=async()=>{if(busy)return;buttons(true);try{
  const token=localStorage.getItem('ankira-push-token');
  if(token)await request('unsubscribe',{token});
  if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){const sub=await reg.pushManager.getSubscription();if(sub)await timeout(sub.unsubscribe(),10000,'Désinscription locale non confirmée.');}}
- localStorage.removeItem('ankira-push-token');window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();$('pushToken').textContent='Non inscrit';status('Notifications désactivées.','success');
+ localStorage.removeItem('ankira-push-token');window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();status('Notifications désactivées.','success');
 }catch(e){status('Désactivation non confirmée : '+e.message,'error')}finally{buttons(false)}};
-$('pushDemo').onclick=()=>add({id:crypto.randomUUID(),title:'TEST — Vent violent',message:'Exercice de démonstration, aucune alerte réelle.',kind:'alerte',date:Date.now()}).then(()=>status('Message de test ajouté à votre boîte.'));
 $('inboxFilter').onchange=draw;
-$('inboxImport').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!['alerte','defi','conseil'].includes(x.kind)||typeof x.title!=='string'||typeof x.message!=='string')throw Error('Fichier invalide');const cp=$('pushPostal').value;if(x.mode==='postal'&&cp!==x.postal||x.mode==='departement'&&!cp.startsWith(x.postal))throw Error('Code postal hors cible');await add({id:crypto.randomUUID(),title:'TEST — '+x.title,message:x.message,kind:x.kind,date:Date.now()});status('Test importé')}catch(err){status(err.message)}e.target.value=''};
 navigator.serviceWorker?.addEventListener('message',draw);window.addEventListener('focus',draw);draw().catch(()=>status('Stockage de messages indisponible'));
 })();
