@@ -1,6 +1,6 @@
-/* ANKIRA Eau 3.10 — suivi bêta volontaire, accès à l’application toujours ouvert. */
+/* ANKIRA Eau 3.11 — suivi bêta volontaire, accès à l’application toujours ouvert. */
 (()=>{'use strict';
-const VERSION='3.10.0',KEY='ankira-usage-device-v1',DB='ankira-usage-v1',MAX_QUEUE=2000;
+const VERSION='3.11.0',KEY='ankira-usage-device-v1',DB='ankira-usage-v1',MAX_QUEUE=2000;
 const $=id=>document.getElementById(id),bridge=window.AnkiraEauBridge;
 let config={enabled:false,registered:false,profile:{display_name:'',email:'',postal_code:''}},inFlight=false,timer,changeTimer,currentController,epoch=0,dirty=true,lastFingerprint='',activityStamp=Date.now();
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&typeof c==='object'&&typeof c.enabled==='boolean'&&c.profile&&(!c.device_id||/^[a-f0-9-]{36}$/.test(c.device_id))&&(!c.device_secret||/^[a-f0-9]{64}$/.test(c.device_secret)))config={...config,...c}}catch{}
