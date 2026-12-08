@@ -1,10 +1,10 @@
-/* ANKIRA EAU PWA — v3.14.6. Increment VERSION at every published update. */
-const VERSION = '3.14.6';
+/* ANKIRA EAU PWA — v3.15.0. Increment VERSION at every published update. */
+const VERSION = '3.15.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'ankira-eau-pwa:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
 const entry = new URL('index.html', SCOPE).href;
-const assets = ['index.html','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
+const assets = ['index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(CACHE);
