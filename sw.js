@@ -1,5 +1,5 @@
-/* ANKIRA EAU PWA — v3.16.0. Increment VERSION at every published update. */
-const VERSION = '3.16.0';
+/* ANKIRA EAU PWA — v3.17.1. Increment VERSION at every published update. */
+const VERSION = '3.17.1';
 const SCOPE = self.registration.scope;
 const PREFIX = 'ankira-eau-pwa:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;

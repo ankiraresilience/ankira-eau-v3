@@ -1,6 +1,6 @@
-/* ANKIRA Eau 3.14 — suivi bêta volontaire, accès à l’application toujours ouvert. */
+/* ANKIRA Eau — suivi bêta volontaire, version issue de la page chargée. */
 (()=>{'use strict';
-const VERSION='3.14.0',KEY='ankira-usage-device-v1',DB='ankira-usage-v1',MAX_QUEUE=2000;
+const KEY='ankira-usage-device-v1',DB='ankira-usage-v1',MAX_QUEUE=2000;
 const $=id=>document.getElementById(id),bridge=window.AnkiraEauBridge;
 let config={enabled:false,registered:false,profile:{display_name:'',email:'',postal_code:''}},inFlight=false,timer,changeTimer,currentController,epoch=0,dirty=true,lastFingerprint='',activityStamp=Date.now();
 try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&typeof c==='object'&&typeof c.enabled==='boolean'&&c.profile&&(!c.device_id||/^[a-f0-9-]{36}$/.test(c.device_id))&&(!c.device_secret||/^[a-f0-9]{64}$/.test(c.device_secret)))config={...config,...c}}catch{}
@@ -8,6 +8,7 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&typeof c==='obje
 const CORE_KINDS=new Set(['app_opened','standalone_opened','installation_detected','profile_updated']);
 function serviceEnabled(){try{return JSON.parse(localStorage.getItem('ankira-followup-v1')||'{}').enabled===true;}catch{return false;}}
 function canSync(){return config.enabled||serviceEnabled();}
+function appVersion(){const v=$('appVersion')?.textContent.trim().replace(/^v/i,'');if(!/^\d+\.\d+\.\d+$/.test(v||''))throw Error('Version Eau non identifiable');return v;}
 const uuid=()=>crypto.randomUUID(),now=()=>new Date().toISOString();
 function status(text){$('usageStatus').textContent=text}
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore('events',{keyPath:'id'});r.result.createObjectStore('meta',{keyPath:'key'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Stockage du suivi indisponible'))})}
@@ -18,7 +19,7 @@ function snapshot(){const x=bridge.snapshot(),progress=JSON.parse(localStorage.g
 function schedule(ms=600){clearTimeout(timer);if(canSync())timer=setTimeout(()=>sync(),ms)}
 async function addEvent(kind,section='',details={}){if(!config.enabled&&!(serviceEnabled()&&CORE_KINDS.has(kind)))return;const entry={id:uuid(),kind,section,occurred_at:now(),details:{...details,demo:bridge.snapshot().demo}};await dbop('events','readwrite',s=>s.put(entry));const queued=await dbop('events','readonly',s=>s.getAll());if(queued.length>MAX_QUEUE){const remove=queued.sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)).slice(0,queued.length-MAX_QUEUE);await Promise.all(remove.map(e=>dbop('events','readwrite',s=>s.delete(e.id))));status('File pleine : les événements les plus anciens ont été retirés. La dernière synthèse reste conservée.')}activityStamp=Date.now();dirty=true;schedule()}
 function track(kind,section='',details={}){addEvent(kind,section,details).catch(()=>status('Le suivi ne peut pas être sauvegardé. Les fonctions Eau restent disponibles.'))}
-async function request(action,data){if(!window.ANKIRA_PUSH_API||!window.ANKIRA_SUPABASE_ANON?.startsWith('eyJ'))throw Error('Service de suivi non configuré');const c=new AbortController();currentController=c;const t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(window.ANKIRA_PUSH_API,{method:'POST',signal:c.signal,headers:{Authorization:'Bearer '+window.ANKIRA_SUPABASE_ANON,apikey:window.ANKIRA_SUPABASE_ANON,'Content-Type':'application/json'},body:JSON.stringify({action,device_id:config.device_id,device_secret:config.device_secret,app_version:VERSION,profile:config.profile,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}finally{clearTimeout(t);if(currentController===c)currentController=null}}
+async function request(action,data){if(!window.ANKIRA_PUSH_API||!window.ANKIRA_SUPABASE_ANON?.startsWith('eyJ'))throw Error('Service de suivi non configuré');const c=new AbortController();currentController=c;const t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(window.ANKIRA_PUSH_API,{method:'POST',signal:c.signal,headers:{Authorization:'Bearer '+window.ANKIRA_SUPABASE_ANON,apikey:window.ANKIRA_SUPABASE_ANON,'Content-Type':'application/json'},body:JSON.stringify({action,device_id:config.device_id,device_secret:config.device_secret,app_version:appVersion(),profile:config.profile,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}finally{clearTimeout(t);if(currentController===c)currentController=null}}
 async function sync(){if(!canSync()||inFlight)return;if(!navigator.onLine){status('Hors connexion : suivi conservé ici, transmission au retour d’Internet.');return}inFlight=true;const generation=epoch;try{status('Synchronisation du suivi…');if(!config.device_id){config.device_id=uuid();config.device_secret=[...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('');config.registered=false;await persist()}if(!config.registered){const registered=await request('usage_register',{});if(registered.ok!==true)throw Error('Inscription au suivi non confirmée');if(generation!==epoch)return;config.registered=true;await persist()}
 for(let round=0;round<70;round++){
  if(!canSync()||generation!==epoch)return;
@@ -66,5 +67,4 @@ else status('Votre profil sera relié automatiquement à l’activation de l’a
 window.addEventListener('ankira-followup-enabled',()=>{dirty=true;updateUI();track('app_opened','home');if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)track('standalone_opened','home');schedule(0);});
 window.addEventListener('ankira-followup-disabled',()=>{config.enabled=false;epoch++;currentController?.abort();clearTimeout(timer);clearTimeout(changeTimer);persist().catch(()=>{});});
 window.addEventListener('storage',e=>{if(e.key==='ankira-followup-v1'){if(canSync()){dirty=true;updateUI();schedule(0);}else{epoch++;currentController?.abort();updateUI();}}});
-
 })();
