@@ -1,20 +1,15 @@
-EAU V3.20.0
-Les six actions de préparation sont conservées dans une section repliable, fermée par défaut. Elles gardent leurs identifiants reserve, rotation, explore, backup, filter et plan. Les cases réserve et ressources repérées restent calculées depuis l’inventaire et le carnet ; elles ne peuvent pas être cochées arbitrairement.
-Les onze gestes d’économie existants et leurs calculs sont conservés. Mon Ankira réutilise directement ces interfaces et le même enregistrement Eau : les cases de préparation ne créent pas un gain monétaire fictif.
-Le bandeau Foyer utilisé, les incitations à installer et le bilan personnalisé du tableau de bord sont retirés de l’affichage.
+EAU V3.21.0 — CORRECTIONS DU 12 DÉCEMBRE 2026
+- Suppression du bouton Configurer mon foyer. L’accueil commence par Votre situation en un regard.
+- Vos conseils Ankira / Votre accompagnement quittent l’accueil et sont accessibles dans Accompagnement humain. L’accès aux conseils reçus par notification est adapté à ce déplacement.
+- Le catalogue de huit boutons du conseiller est retiré. Un seul bouton Contacter un conseiller ouvre le formulaire existant. Les sujets, suggestions de questions et brouillons sont conservés.
+- Les boutons contextuels restent dans les onglets concernés : réserves, carnet, simulation, pluie, économies et carbone. Faire optimiser mon équipement quitte Eau et est disponible dans Plan 72 h.
+- Le compteur Actions prévues du bilan carbone est cliquable. Il affiche la liste des seuls gestes sélectionnés, leurs volumes et impacts estimés, et permet de les modifier directement.
+- Les six actions concrètes de préparation restent dans Eau, dans la section repliable existante. Les gestes d’économie restent dans Mes économies.
+- Les choix et les calculs sont les mêmes depuis Eau et depuis Mon Ankira.
 
-MISE À JOUR DU 12 DÉCEMBRE 2026
-
-Installation : remplacez les fichiers dans le dépôt GitHub existant, sans changer l’adresse GitHub Pages. Déposez le contenu du ZIP à la racine du dépôt, pas le ZIP lui-même et pas un dossier supplémentaire. Conservez les fichiers de configuration spécifiques à votre hébergement si vous en avez ajouté (par exemple CNAME).
-
-Avant la mise à jour, exportez vos sauvegardes depuis les applications. Cette mise à jour conserve les clés existantes des stocks, du foyer et des actions ; ne videz pas les données du navigateur.
-
-Après publication GitHub Pages, fermez puis rouvrez l’application avec Internet. Mon Ankira signale la mise à jour prête : appliquez-la depuis son accueil, après avoir enregistré les saisies en cours. Les modules intégrés sont mis à jour avec Mon Ankira.
-
-Synchronisation : les modules intégrés à Mon Ankira utilisent ses propres fichiers modules/. Mettez donc également à jour le dépôt Mon Ankira, même si les applications autonomes ont déjà été mises à jour. Pour partager les actions entre applications autonomes et Mon Ankira, utilisez le même navigateur et exactement la même origine HTTPS (protocole, nom d’hôte et port). Les chemins de dépôts peuvent différer : par exemple https://ankiraresilience.github.io/mon-ankira/ et https://ankiraresilience.github.io/ankira-eau-v3/ partagent la même origine. ankira.fr et ankiraresilience.github.io, deux navigateurs ou deux téléphones ne partagent pas ce stockage. Aucun partage entre appareils n’est ajouté dans cette livraison.
-
-RÉFÉRENCES CONSULTÉES
-https://www.anses.fr/fr/article/date-limite-consommation-dlc-date-durabilite-minimale-ddm
-https://www.anses.fr/fr/article/eau-bouteille-eau-du-robinet-bonnes-pratiques-consommation
-https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
-Ces sources fondent la distinction entre dates réelles, conditions de conservation et permission d’accès caméra. Elles ne fournissent pas une durée restante pour chaque produit scanné.
+INSTALLATION
+Avant la mise à jour, exportez vos sauvegardes. Remplacez les fichiers dans les dépôts GitHub existants, sans changer l’adresse de publication. Déposez le contenu décompressé à la racine du dépôt. Conservez votre éventuel fichier CNAME personnalisé.
+Mettez aussi à jour Mon Ankira : les modules qu’il affiche viennent de son dossier modules/, indépendamment des dépôts des applications autonomes.
+Dans Mon Ankira, attendez la proposition de mise à jour depuis l’accueil et appliquez-la après enregistrement de vos saisies. Fermez puis rouvrez la PWA avec Internet.
+Les clés existantes du foyer, des stocks, des actions et des gestes d’économie sont conservées. Ne videz pas les données du navigateur.
+La synchronisation locale exige le même navigateur et exactement la même origine HTTPS. Des chemins différents sur ankiraresilience.github.io partagent cette origine ; ankira.fr et ankiraresilience.github.io ne la partagent pas. La livraison n’ajoute pas de synchronisation entre téléphones.
