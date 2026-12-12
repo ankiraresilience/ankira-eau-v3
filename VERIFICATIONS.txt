@@ -1,16 +1,8 @@
-VÉRIFICATIONS
-23 contrôles ciblés passent dans Chromium automatisé, sans erreur JavaScript :
-- six cases de préparation absentes de Mon Ankira, présentes dans Eau ;
-- gestes d’économie visibles et montants conservés ;
-- position réelle de la mascotte dans Mes actions et sous le bilan carbone ;
-- ouverture et défilement effectifs du lien des économies vers le choix des gestes ;
-- accueil Eau commençant par la situation, sans Configurer mon foyer ;
-- déplacement de l’accompagnement vers le conseiller ;
-- un seul bouton de service dans Accompagnement humain, avec formulaire, sujets et onze questions proposés ;
-- absence du service d’optimisation dans Eau ;
-- détail carbone listant les gestes sélectionnés et actualisé après désélection ;
-- accès de modification aux gestes et lien profond du module ;
-- service d’optimisation dans Plan 72 h, export du bon motif et contrôle de l’abonnement.
-108 scripts externes et intégrés passent l’analyse syntaxique.
-Test du cache Mon Ankira V0.11.0 : rechargement hors connexion, modification d’un geste d’économie et ouverture d’Alimentation réussis.
-Les essais de cette révision sont réalisés en navigateur automatisé, sur affichage mobile simulé. Une vérification sur téléphone réel reste utile après déploiement. Aucun déploiement GitHub n’a été réalisé dans cette livraison.
+VÉRIFICATIONS — 12 DÉCEMBRE 2026
+35 contrôles de parcours et de données + 9 contrôles hors connexion passent, sans erreur JavaScript dans Chromium automatisé.
+Contrôles : sections repliées ; effet collectif visible ; conservation du rattachement du nombre d’adhérents au formulaire ; présence d’un seul compteur dans chaque en-tête ; encarts descriptifs en fin de tableau de bord ; titres harmonisés ; suppression des trois anciens boutons ; indicateurs Plan 72 h mis à jour avec l’inventaire ; maintien des encarts après nouveau rendu ; navigation vers Mon Ankira depuis chacun des modules intégrés et depuis Eau autonome ; compteur commun ; regroupement d’un conseil et de sa copie push ; lecture/non-lecture entre onglets ; filtres ; progression locale d’un défi ; affichage sûr du texte reçu.
+Hors connexion : consultation de la rubrique commune, modification et conservation des états de lecture après rechargement ; section des gestes repliée ; trois tableaux de bord et compteurs intégrés accessibles ; chargement des PWA autonomes Alimentation et Plan 72 h.
+121 scripts intégrés et externes analysés sans erreur de syntaxe.
+
+PÉRIMÈTRE DES ESSAIS
+Les messages de test sont des données locales contrôlées représentant plusieurs modules. L’affichage mobile est simulé dans Chromium. Ces essais ne testent pas une nouvelle campagne d’envoi réel depuis le serveur, ni la réception d’un push sur Android ou iPhone. Les données réelles des utilisateurs ne sont pas modifiées par ces tests. Aucun déploiement GitHub n’a été réalisé dans cette livraison.

@@ -1,15 +1,19 @@
-EAU V3.21.0 — CORRECTIONS DU 12 DÉCEMBRE 2026
-- Suppression du bouton Configurer mon foyer. L’accueil commence par Votre situation en un regard.
-- Vos conseils Ankira / Votre accompagnement quittent l’accueil et sont accessibles dans Accompagnement humain. L’accès aux conseils reçus par notification est adapté à ce déplacement.
-- Le catalogue de huit boutons du conseiller est retiré. Un seul bouton Contacter un conseiller ouvre le formulaire existant. Les sujets, suggestions de questions et brouillons sont conservés.
-- Les boutons contextuels restent dans les onglets concernés : réserves, carnet, simulation, pluie, économies et carbone. Faire optimiser mon équipement quitte Eau et est disponible dans Plan 72 h.
-- Le compteur Actions prévues du bilan carbone est cliquable. Il affiche la liste des seuls gestes sélectionnés, leurs volumes et impacts estimés, et permet de les modifier directement.
-- Les six actions concrètes de préparation restent dans Eau, dans la section repliable existante. Les gestes d’économie restent dans Mes économies.
-- Les choix et les calculs sont les mêmes depuis Eau et depuis Mon Ankira.
+EAU V3.22.0 — 12 DÉCEMBRE 2026
+- Le bouton Messages du haut est remplacé par la cloche du compteur commun, qui ouvre la rubrique correspondante de Mon Ankira.
+- Le tableau de bord commence par Votre situation en un regard et conserve les calculs et indicateurs Eau.
+- Un encart Mes notifications, Défis & Conseils est ajouté tout en bas du tableau de bord.
+- La boîte de messages native reste disponible pour ses réglages et parcours existants. Les modifications de lecture se reflètent dans le compteur commun.
+- Les actions de préparation restent propres à Eau et les gestes d’économie conservent leurs données et calculs partagés avec Mon Ankira.
 
 INSTALLATION
-Avant la mise à jour, exportez vos sauvegardes. Remplacez les fichiers dans les dépôts GitHub existants, sans changer l’adresse de publication. Déposez le contenu décompressé à la racine du dépôt. Conservez votre éventuel fichier CNAME personnalisé.
-Mettez aussi à jour Mon Ankira : les modules qu’il affiche viennent de son dossier modules/, indépendamment des dépôts des applications autonomes.
-Dans Mon Ankira, attendez la proposition de mise à jour depuis l’accueil et appliquez-la après enregistrement de vos saisies. Fermez puis rouvrez la PWA avec Internet.
-Les clés existantes du foyer, des stocks, des actions et des gestes d’économie sont conservées. Ne videz pas les données du navigateur.
-La synchronisation locale exige le même navigateur et exactement la même origine HTTPS. Des chemins différents sur ankiraresilience.github.io partagent cette origine ; ankira.fr et ankiraresilience.github.io ne la partagent pas. La livraison n’ajoute pas de synchronisation entre téléphones.
+Avant la mise à jour, exportez vos sauvegardes. Décompressez l’archive et déposez tout son contenu à la racine du dépôt GitHub correspondant, fichiers et sous-dossiers compris. Gardez les adresses de publication existantes et votre éventuel CNAME personnalisé.
+Mettez également à jour Mon Ankira : ses applications intégrées sont fournies dans modules/. Les mises à jour des dépôts autonomes ne remplacent pas ce dossier.
+Après publication GitHub Pages, ouvrez Mon Ankira avec Internet. Appliquez la mise à jour proposée depuis son accueil après avoir enregistré les saisies en cours, puis fermez et rouvrez la PWA.
+Les clés existantes du foyer, du stock, de l’inventaire et des économies sont conservées. Ne videz pas les données du navigateur.
+
+COMPTEUR COMMUN ET DONNÉES
+La rubrique Mon Ankira #notifications regroupe les messages reçus dans la boîte locale existante, les conseils d’accompagnement mis en cache et les réponses consultant importées dans Plan 72 h. Le compteur affiche les notifications non lues de l’ensemble des modules.
+Les copies d’un même conseil identifiées par le même ID de proposition sont regroupées. Le passage lu/non lu et la progression locale des défis sont partagés sur cet appareil. Marquer un message comme lu ne signifie pas que son action est réalisée. Les échanges privés conservent leur parcours sécurisé existant.
+Les états de lecture et les déclarations de progression sont enregistrés localement. Cette livraison n’ajoute pas de nouveau serveur d’envoi ni de nouveau fournisseur d’alertes. Les alertes affichées proviennent des messages effectivement reçus par les services déjà raccordés.
+Le partage exige exactement la même origine HTTPS et le même navigateur sur le même appareil. Des dépôts différents sur ankiraresilience.github.io partagent cette origine ; ankira.fr et ankiraresilience.github.io ne la partagent pas. Les archives n’ajoutent pas de synchronisation entre téléphones.
+Pour les applications autonomes, ouvrez une première fois Mon Ankira dans le même navigateur afin de mémoriser son adresse réelle. À défaut, le lien utilise ANKIRA_MOTHER_URL si défini, sinon ../mon-ankira/. Les trois modules intégrés sont déjà configurés pour leur application mère.

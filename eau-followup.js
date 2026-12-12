@@ -44,7 +44,7 @@ function drawMessages(){
  const target=location.hash.match(/^#ankira-action=([a-f0-9-]{36})$/i)?.[1];
  const ordered=[...messages].sort((a,b)=>a.id===target?-1:b.id===target?1:(['done','not_applicable'].includes(a.status)?1:0)-(['done','not_applicable'].includes(b.status)?1:0));
  $('fu_messages').innerHTML=ordered.slice(0,3).map(m=>`<article class="item" id="fu_action_${esc(m.id)}"><strong>${esc(m.title)}</strong><p>${esc(m.message)}</p><small>${esc(states[m.status]||m.status)}</small>${['done','not_applicable'].includes(m.status)?'':`<details><summary>Répondre à ce conseil · facultatif</summary><div class="actions"><button class="btn small" data-fu-id="${esc(m.id)}" data-fu-status="done">Fait</button><button class="btn secondary small" data-fu-id="${esc(m.id)}" data-fu-status="deferred">Dans 7 jours</button><button class="btn secondary small" data-fu-id="${esc(m.id)}" data-fu-status="not_applicable">Non concerné</button></div></details>`}</article>`).join('');
- try{localStorage.setItem('ankira-followup-inbox',JSON.stringify(messages));}catch{}
+ try{localStorage.setItem('ankira-followup-inbox',JSON.stringify(messages));window.dispatchEvent(new Event('ankira-notifications-changed'));}catch{}
  revealAction();
 }
 function revealAction(){
