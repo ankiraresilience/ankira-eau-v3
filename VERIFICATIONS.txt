@@ -1,0 +1,27 @@
+VÉRIFICATIONS — 12 DÉCEMBRE 2026
+
+20 tests de parcours et de données passent dans Chromium automatisé, sans erreur JavaScript :
+- six actions de préparation présentes ;
+- sauvegarde depuis Mon Ankira, lecture depuis Eau autonome ;
+- modification Eau répercutée dans Mon Ankira ;
+- calcul d’économie remonté à Mon Ankira ;
+- sélection identique non additionnée deux fois ;
+- désélection retirant le potentiel ;
+- ligne animaux et options de reprise supprimées de l’affichage ;
+- démarrage caméra depuis le module Alimentation intégré ;
+- arrêt et libération de la caméra en quittant le scanner ;
+- modes photo et dictée retirés ;
+- bouteille sans date inventée ;
+- un bip après une unité ajoutée ;
+- nouvelle présentation du même produit ajoutant une unité ;
+- code maintenu devant l’objectif dédoublonné ;
+- référence inconnue sans ajout ni bip de réussite ;
+- migration des rappels générés conservant les dates d’étiquette et rappels personnels ;
+- absence de durée inventée pour les principales catégories et stockages ;
+- rendu du module Plan 72 h.
+
+104 scripts, externes et intégrés, analysés sans erreur de syntaxe.
+Test complémentaire du service worker Mon Ankira : installation du cache V0.10.0, rechargement hors connexion, édition d’une action Eau et ouverture d’Alimentation hors connexion réussis.
+
+LIMITES DES TESTS
+La caméra automatisée fournit un flux vidéo simulé. Les recherches produits utilisent des réponses contrôlées pour tester le stock et le bip. Le démarrage caméra dans un cadre est vérifié réellement dans Chromium, mais l’autofocus, la lecture optique des codes-barres réels, le son audible, les autorisations et l’installation doivent encore être confirmés sur téléphone Android et iPhone après déploiement. Aucun déploiement GitHub n’a été réalisé dans cette livraison.
