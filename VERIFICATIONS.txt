@@ -1,8 +1,21 @@
-VÉRIFICATIONS — 12 DÉCEMBRE 2026
-35 contrôles de parcours et de données + 9 contrôles hors connexion passent, sans erreur JavaScript dans Chromium automatisé.
-Contrôles : sections repliées ; effet collectif visible ; conservation du rattachement du nombre d’adhérents au formulaire ; présence d’un seul compteur dans chaque en-tête ; encarts descriptifs en fin de tableau de bord ; titres harmonisés ; suppression des trois anciens boutons ; indicateurs Plan 72 h mis à jour avec l’inventaire ; maintien des encarts après nouveau rendu ; navigation vers Mon Ankira depuis chacun des modules intégrés et depuis Eau autonome ; compteur commun ; regroupement d’un conseil et de sa copie push ; lecture/non-lecture entre onglets ; filtres ; progression locale d’un défi ; affichage sûr du texte reçu.
-Hors connexion : consultation de la rubrique commune, modification et conservation des états de lecture après rechargement ; section des gestes repliée ; trois tableaux de bord et compteurs intégrés accessibles ; chargement des PWA autonomes Alimentation et Plan 72 h.
-121 scripts intégrés et externes analysés sans erreur de syntaxe.
+VÉRIFICATIONS — 12 décembre 2026
+117 vérifications automatisées réussies : 40 parcours fonctionnels, 7 vérifications de migration et de conservation, 15 contrôles PWA/hors connexion, 55 contrôles PostgreSQL locaux.
 
-PÉRIMÈTRE DES ESSAIS
-Les messages de test sont des données locales contrôlées représentant plusieurs modules. L’affichage mobile est simulé dans Chromium. Ces essais ne testent pas une nouvelle campagne d’envoi réel depuis le serveur, ni la réception d’un push sur Android ou iPhone. Les données réelles des utilisateurs ne sont pas modifiées par ces tests. Aucun déploiement GitHub n’a été réalisé dans cette livraison.
+Navigateur Chromium, affichage mobile 430 × 900. Aucune erreur JavaScript dans ces parcours. Analyse syntaxique des 135 scripts JavaScript et scripts intégrés.
+- Bug de redirection reproduit avec Eau 3.22, absent sur Eau 3.23 après sauvegarde de litres, déclaration de récupérateur et normale locale, avec ancien lien de conseil et synchronisation différée simulée.
+- Lien initial de conseil ouvert puis consommé ; messages et données conservés.
+- Migration de l'ancienne déclaration : installation à compléter, capacité non inventée ; saisie réelle de capacité testée. Vérification filtre conservée après rechargement, sans modification de potabilité.
+- Formulaires conseiller : vérification d'identité, échec réseau simulé, conservation de saisie, réessai avec même identifiant et même contenu, confirmation serveur exigée. Pas de JSON visible.
+- SQL testé dans PostgreSQL local PGlite avec Auth/Storage reproduits : accès propriétaire/conseiller, refus autre compte, création Eau et Plan72h, absence de doublons et réexécution du complément SQL.
+- Plan 72h : réserve Eau 105 L reprise, absence de saisie concurrente ; inventaire de plus de six objets ; six bouteilles prévues pour une seule déclarée, avertissement et stock inchangé.
+- Adresses : saisie requise, résultats multiples et confirmation explicite ; modification invalidant le résultat affiché. Calculs voiture/marche/vélo/moto avec réponses des services simulées et vérification des profils et unités.
+- Carbone : potentiel Eau courant, résultat alimentaire présenté séparément, projection 200 adhérents, facteur voiture documenté.
+- Hors connexion après installation initiale : accueil et modules, compteur/lecture de notifications, normale climatique intégrée, formulaires et nouveau calcul carbone chargés depuis les caches.
+
+Vérifications externes réellement effectuées en lecture seule : géocodage IGN et itinéraires IGN voiture/marche, OSRM vélo, Valhalla moto, avec coordonnées publiques de démonstration ; réponses HTTP 200 observées. Ces services nécessitent une connexion pour rechercher/calculer de nouveaux lieux. Aucun trajet réel d'un utilisateur n'a été testé.
+
+LIMITES
+Aucun envoi authentifié au Supabase de production n'a été effectué : il nécessite le code e-mail d'un compte client autorisé. Le contrat réseau est testé avec réponses simulées et le SQL dans PostgreSQL local. Le complément CONFIG_SUPABASE.sql doit être exécuté une fois dans votre projet, puis un envoi réel doit être vérifié depuis votre compte et le portail conseiller. Aucun déploiement GitHub ni SQL distant effectué.
+Pas de test caméra physique ajouté : Alimentation 3.8 est conservée à l'identique dans Mon Ankira.
+Le foyer, les réserves et les indicateurs partagés utilisent le stockage du navigateur sur la même origine HTTPS. Ils ne constituent pas une synchronisation multi-appareils Supabase.
+Le carbone récurrent disponible provient actuellement d'Eau. Alimentation conserve son proxy générique historique déclaré, affiché séparément. Aucun facteur carbone fictif n'est créé pour Plan72h ni à partir d'euros économisés.

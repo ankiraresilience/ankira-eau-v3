@@ -1,10 +1,10 @@
 /* ANKIRA EAU PWA — v3.18.0. Increment VERSION at every published update. */
-const VERSION = '3.22.0';
+const VERSION = '3.23.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'ankira-eau-pwa:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
 const entry = new URL('index.html', SCOPE).href;
-const assets = ['ankira-notifications.js','dashboard-overview.js','water-navigation.js','actions-surface.js','ui-cleanup.js','ankira-household.js','ankira-household.css','ankira-support-client.js','index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
+const assets = ['advisor-service.js','water-final.js','ankira-notifications.js','dashboard-overview.js','water-navigation.js','actions-surface.js','ui-cleanup.js','ankira-household.js','ankira-household.css','ankira-support-client.js','index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(CACHE);

@@ -1,19 +1,18 @@
-EAU V3.22.0 — 12 DÉCEMBRE 2026
-- Le bouton Messages du haut est remplacé par la cloche du compteur commun, qui ouvre la rubrique correspondante de Mon Ankira.
-- Le tableau de bord commence par Votre situation en un regard et conserve les calculs et indicateurs Eau.
-- Un encart Mes notifications, Défis & Conseils est ajouté tout en bas du tableau de bord.
-- La boîte de messages native reste disponible pour ses réglages et parcours existants. Les modifications de lecture se reflètent dans le compteur commun.
-- Les actions de préparation restent propres à Eau et les gestes d’économie conservent leurs données et calculs partagés avec Mon Ankira.
+MISE À JOUR — 12 décembre 2026
+Versions : Eau 3.23.0 ; Plan72h 4.6.0 ; Mon Ankira 0.13.0 (Alimentation intégrée 3.8.0 inchangée).
 
-INSTALLATION
-Avant la mise à jour, exportez vos sauvegardes. Décompressez l’archive et déposez tout son contenu à la racine du dépôt GitHub correspondant, fichiers et sous-dossiers compris. Gardez les adresses de publication existantes et votre éventuel CNAME personnalisé.
-Mettez également à jour Mon Ankira : ses applications intégrées sont fournies dans modules/. Les mises à jour des dépôts autonomes ne remplacent pas ce dossier.
-Après publication GitHub Pages, ouvrez Mon Ankira avec Internet. Appliquez la mise à jour proposée depuis son accueil après avoir enregistré les saisies en cours, puis fermez et rouvrez la PWA.
-Les clés existantes du foyer, du stock, de l’inventaire et des économies sont conservées. Ne videz pas les données du navigateur.
+1. Décompressez l'archive correspondant au dépôt. Déposez TOUT le contenu extrait à la racine du dépôt GitHub existant, avec les sous-dossiers. index.html doit rester à la racine du dépôt, sans dossier supplémentaire englobant. Validez le commit et attendez la fin du déploiement GitHub Pages.
+2. Pour Mon Ankira, remplacez aussi le dossier modules complet : il contient Eau et Plan72h intégrés. Les dépôts Eau et Plan72h autonomes se mettent à jour séparément avec leurs archives. Les trois autres dépôts ne sont pas modifiés par cette livraison.
+3. Dans Supabase > SQL Editor, exécutez UNE FOIS le fichier CONFIG_SUPABASE.sql fourni dans Mon Ankira et Eau. Il complète le circuit d'accompagnement V28/V29 existant pour autoriser water_advice. Il ne supprime aucune table ou donnée et ne modifie pas les droits des comptes. Plan72h utilise le type inventory_analysis existant. Si les tables d'accompagnement V28/V29 ne sont pas présentes, le script s'arrête explicitement : installer d'abord ce circuit existant.
+4. Le formulaire conseiller demande l'e-mail d'un compte client déjà autorisé dans Supabase et son code reçu par e-mail. Aucune nouvelle fonction serveur à déployer si ankira-accompagnement V28/V29 est déjà opérationnelle. La configuration publique existante a été reprise ; aucune clé privée n'est incluse.
+5. Ouvrez la PWA en ligne après déploiement et utilisez son mécanisme de mise à jour, puis fermez et rouvrez l'application. Les versions et caches ont changé. Ne videz pas les données du site : elles contiennent les inventaires, réglages et historiques.
+6. Vérifiez un envoi réel au conseiller avec votre compte autorisé, puis sa présence dans le portail administrateur. Les tests de livraison n'ont pas envoyé de demande de production.
 
-COMPTEUR COMMUN ET DONNÉES
-La rubrique Mon Ankira #notifications regroupe les messages reçus dans la boîte locale existante, les conseils d’accompagnement mis en cache et les réponses consultant importées dans Plan 72 h. Le compteur affiche les notifications non lues de l’ensemble des modules.
-Les copies d’un même conseil identifiées par le même ID de proposition sont regroupées. Le passage lu/non lu et la progression locale des défis sont partagés sur cet appareil. Marquer un message comme lu ne signifie pas que son action est réalisée. Les échanges privés conservent leur parcours sécurisé existant.
-Les états de lecture et les déclarations de progression sont enregistrés localement. Cette livraison n’ajoute pas de nouveau serveur d’envoi ni de nouveau fournisseur d’alertes. Les alertes affichées proviennent des messages effectivement reçus par les services déjà raccordés.
-Le partage exige exactement la même origine HTTPS et le même navigateur sur le même appareil. Des dépôts différents sur ankiraresilience.github.io partagent cette origine ; ankira.fr et ankiraresilience.github.io ne la partagent pas. Les archives n’ajoutent pas de synchronisation entre téléphones.
-Pour les applications autonomes, ouvrez une première fois Mon Ankira dans le même navigateur afin de mémoriser son adresse réelle. À défaut, le lien utilise ANKIRA_MOTHER_URL si défini, sinon ../mon-ankira/. Les trois modules intégrés sont déjà configurés pour leur application mère.
+PARTAGE DES DONNÉES
+Conservez Eau, Plan72h et Mon Ankira sur la même origine HTTPS pour reprendre les stocks. Les modules intégrés garantissent cette origine commune. Un domaine différent ou un autre navigateur possède un stockage distinct. Les demandes au conseiller vont dans Supabase ; la reprise des stocks entre applications reste locale au navigateur.
+Les nouvelles adresses et les nouveaux itinéraires nécessitent une connexion. Aucun trajet à vol d'oiseau n'est présenté comme un trajet routier. Les estimations déjà calculées et enregistrées restent consultables hors connexion.
+
+MODIFICATIONS
+Eau : réglages d'accompagnement simplifiés ; déclaration du récupérateur dans Eau de pluie ; migration conservatrice ; suivi des filtres dans les équipements ; explication sur les limites du traitement ; suppression visuelle des relevés/analyses du carnet et de la case de résumé du foyer ; navigation sans réactivation automatique d'anciens conseils ; formulaire conseiller authentifié.
+Mon Ankira : bouton Contacter mon conseiller ; bilan carbone dynamique avec potentiel mensuel/annuel et équivalence voiture ; données alimentaires distinctes ; effet collectif selon le nombre d'adhérents ; Eau et Plan72h intégrés mis à jour.
+Plan72h : formulaire conseiller sans code ; rubrique Mieux utiliser avant d'acheter simplifiée ; reprise des réserves Eau ; départ manuel et points de repli vérifiés avant enregistrement ; itinéraires selon transport ; toutes les lignes d'inventaire dans le choix du sac ; quantités prévues supérieures au stock avec avertissement ; historique des pesées masqué mais conservé.

@@ -3,14 +3,14 @@ const key='ankira-followup-v1',bridge=window.AnkiraFollowupBridge,$=id=>document
 const defaults=()=>({enabled:false,pause_pending:false,inventory_checked_at:null,snapshot_at:null,last_opened_at:null,sync_reason:'open',commune:null,commune_name:'',departement:null,rain_tank_declared:false,filters:{},queue:[]});
 let meta=defaults();try{meta={...meta,...JSON.parse(localStorage.getItem(key)||'{}')};if(!Array.isArray(meta.queue)||!meta.filters||typeof meta.filters!=='object')throw Error();}catch{meta=defaults();}
 let syncing=false,lastSnapshot='',messages=[],retryTimer=null,pendingReason=null,enrolling=false,geoBusy=false,geoPostal='',geoOptions=[];
-const root=document.createElement('div');root.className='card';root.id='fu_home';root.style.margin='18px 0';root.innerHTML=`<div class="eyebrow" style="color:var(--teal)">Votre accompagnement</div><h2>Vos conseils Ankira</h2><p id="fu_intro">Votre profil, la version de l’application, vos quantités et votre progression sont transmis à Ankira pour votre accompagnement. Les ouvertures et le mode application permettent de suivre son bon fonctionnement. Vos notes personnelles et les coordonnées GPS des points d’eau ne sont pas transmises.</p><div id="fu_setup"><div class="field"><label for="fu_postal">Code postal du foyer</label><input id="fu_postal" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Votre code postal"></div><details><summary>Me faire reconnaître par Ankira · facultatif</summary><div class="field"><label for="fu_name">Prénom ou référence</label><input id="fu_name" maxlength="100" autocomplete="given-name"></div><div class="field"><label for="fu_email">E-mail</label><input id="fu_email" type="email" maxlength="254" autocomplete="email"></div></details><div class="actions"><button id="fu_start" class="btn">Activer mon accompagnement</button></div><p class="mini">Ce bouton active le partage décrit ci-dessus et demande l’autorisation de recevoir vos notifications. Vous pouvez arrêter le suivi dans les réglages ci-dessous.</p></div><p id="fu_status" role="status" aria-live="polite"></p><div id="fu_region" hidden><label for="fu_commune">Quelle est votre commune ?</label><select id="fu_commune"><option value="">Choisir ma commune…</option></select><p class="mini">Ce choix n’est demandé qu’une fois lorsque votre code postal correspond à plusieurs communes.</p></div><div id="fu_messages"></div><details id="fu_settings"><summary>Réglages de mon accompagnement</summary><label class="check"><input type="checkbox" id="fu_tank"><span>Je possède un récupérateur d’eau de pluie</span></label><div id="fu_filters"></div><button class="btn secondary small" id="fu_stop">Arrêter mon suivi personnalisé</button><p class="mini">L’arrêt retire les données de ciblage à la prochaine connexion. L’historique des messages reste conservé.</p></details>`;
-const advisor=$('advisor');advisor.append(root);
+const root=document.createElement('div');root.className='card';root.id='fu_home';root.style.margin='18px 0';root.innerHTML=`<div class="eyebrow" style="color:var(--teal)">Votre accompagnement</div><h2>Vos conseils Ankira</h2><p id="fu_intro">Votre profil, la version de l’application, vos quantités et votre progression sont transmis à Ankira pour votre accompagnement. Les ouvertures et le mode application permettent de suivre son bon fonctionnement. Vos notes personnelles et les coordonnées GPS des points d’eau ne sont pas transmises.</p><div id="fu_setup"><div class="field"><label for="fu_postal">Code postal du foyer</label><input id="fu_postal" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="Votre code postal"></div><details><summary>Me faire reconnaître par Ankira · facultatif</summary><div class="field"><label for="fu_name">Prénom ou référence</label><input id="fu_name" maxlength="100" autocomplete="given-name"></div><div class="field"><label for="fu_email">E-mail</label><input id="fu_email" type="email" maxlength="254" autocomplete="email"></div></details><div class="actions"><button id="fu_start" class="btn">Activer mon accompagnement</button></div><p class="mini">Ce bouton active le partage décrit ci-dessus et demande l’autorisation de recevoir vos notifications. Vous pouvez arrêter le suivi dans les réglages ci-dessous.</p></div><p id="fu_status" role="status" aria-live="polite"></p><div id="fu_region" hidden><label for="fu_commune">Quelle est votre commune ?</label><select id="fu_commune"><option value="">Choisir ma commune…</option></select><p class="mini">Ce choix n’est demandé qu’une fois lorsque votre code postal correspond à plusieurs communes.</p></div><div id="fu_messages"></div><details id="fu_settings"><summary>Réglages de mon accompagnement</summary><button class="btn secondary small" id="fu_stop">Arrêter mon suivi personnalisé</button><p class="mini">L’arrêt retire les données de ciblage à la prochaine connexion. L’historique des messages reste conservé.</p></details>`;
+const advisor=$('advisor');advisor.append(root);const equipment=document.createElement('article');equipment.className='card';equipment.innerHTML='<h2>Vérification de mes filtres</h2><p>Confirmez les vérifications selon les consignes du fabricant.</p><div id="fu_filters"></div>';$('filters').append(equipment);
 const status=t=>$('fu_status').textContent=t;
 function persist(){try{localStorage.setItem(key,JSON.stringify(meta));return true;}catch{status('Suivi non sauvegardé sur cet appareil. Vérifiez l’espace disponible.');return false;}}
 function token(){return localStorage.getItem('ankira-push-token');}
 function postal(){return localStorage.getItem('ankira-push-postal')||$('pushPostal')?.value||localStorage.getItem('ankira-usage-device-v1')&&usagePostal()||'';}
 function usagePostal(){try{return JSON.parse(localStorage.getItem('ankira-usage-device-v1')).profile?.postal_code||'';}catch{return '';}}
-function updateUI(){$('fu_intro').hidden=meta.enabled;$('fu_setup').hidden=meta.enabled;$('fu_settings').hidden=!meta.enabled;$('fu_tank').checked=meta.rain_tank_declared;$('fu_start').disabled=enrolling;}
+function updateUI(){$('fu_intro').hidden=meta.enabled;$('fu_setup').hidden=meta.enabled;$('fu_settings').hidden=!meta.enabled;$('fu_start').disabled=enrolling;}
 $('fu_postal').value=postal();
 try{const profile=JSON.parse(localStorage.getItem('ankira-usage-device-v1')||'{}').profile||{};$('fu_name').value=profile.display_name||'';$('fu_email').value=profile.email||'';}catch{}
 
@@ -47,12 +47,12 @@ function drawMessages(){
  try{localStorage.setItem('ankira-followup-inbox',JSON.stringify(messages));window.dispatchEvent(new Event('ankira-notifications-changed'));}catch{}
  revealAction();
 }
+let pendingAdvice=location.hash.match(/^#ankira-action=([a-f0-9-]{36})$/i)?.[1]||null,openingAdvice=false;
 function revealAction(){
- const match=location.hash.match(/^#ankira-action=([a-f0-9-]{36})$/i);if(!match)return;
- const m=messages.find(m=>m.id===match[1]);if(!m)return;
- if(!$('fu_action_'+m.id))return;
- if(typeof go==='function')go('advisor');$('fu_action_'+m.id).scrollIntoView({block:'center'});
+ if(!pendingAdvice)return;const id=pendingAdvice,m=messages.find(m=>m.id===id);if(!m||!$('fu_action_'+id))return;
+ pendingAdvice=null;openingAdvice=true;try{if(location.hash==='#ankira-action='+id)history.replaceState(null,'',location.pathname+location.search);if(typeof go==='function')go('advisor');$('fu_action_'+id).scrollIntoView({block:'center'});}finally{openingAdvice=false}
 }
+window.addEventListener('ankira-eau-page',event=>{if(pendingAdvice&&!openingAdvice&&event.detail!=='advisor'){pendingAdvice=null;if(location.hash.startsWith('#ankira-action='))history.replaceState(null,'',location.pathname+location.search)}});
 function capture(reason){const now=new Date().toISOString();meta.snapshot_at=now;meta.sync_reason=reason;if(reason==='open')meta.last_opened_at=now;registerFilters();persist();return bridge.snapshot(meta);}
 async function sync(reason='resume'){
  if(syncing){pendingReason=reason;return;}
@@ -82,7 +82,6 @@ window.addEventListener('ankira-push-activated',()=>{if(enrolling)activated();el
 function stop(){meta.enabled=false;meta.pause_pending=true;persist();window.dispatchEvent(new Event('ankira-followup-disabled'));lastSnapshot='';updateUI();sync();}
 $('fu_stop').onclick=stop;window.addEventListener('ankira-stop-followup',stop);
 $('fu_commune').onchange=()=>{const c=geoOptions.find(x=>x.code===$('fu_commune').value);if(c)chooseCommune(c);};
-$('fu_tank').onchange=()=>{meta.rain_tank_declared=$('fu_tank').checked;persist();queueSync();};
 $('fu_filters').onclick=e=>{const b=e.target.closest('[data-fu-filter]');if(!b)return;if(!confirm('Confirmez-vous avoir vérifié ce filtre selon les consignes de son fabricant ?'))return;bridge.filterChecked(b.dataset.fuFilter);drawFilters();queueSync();};
 $('fu_messages').onclick=e=>{
  const b=e.target.closest('[data-fu-id]');if(!b)return;const m=messages.find(x=>x.id===b.dataset.fuId);if(!m)return;
@@ -98,9 +97,9 @@ document.addEventListener('visibilitychange',()=>{
  // Best effort only: mobile OSes may kill the app without a final event.
  if(meta.enabled&&!syncing&&navigator.onLine&&token())api('v_sync',{module:'eau',data:capture('visibility_hidden')},true).catch(()=>{});
 });
-window.addEventListener('hashchange',revealAction);
+window.addEventListener('hashchange',()=>{pendingAdvice=location.hash.match(/^#ankira-action=([a-f0-9-]{36})$/i)?.[1]||null;revealAction()});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='ankira-action'&&typeof e.data.id==='string'){location.hash='ankira-action='+e.data.id;sync('resume');}});
 try{messages=JSON.parse(localStorage.getItem('ankira-followup-inbox')||'[]');if(!Array.isArray(messages))messages=[];}catch{}
-updateUI();drawFilters();drawMessages();
+window.AnkiraFollowupSettings={markRainMigration(){meta.rain_declaration_migrated=true;meta.rain_tank_declared=false;persist()}};updateUI();drawFilters();drawMessages();
 if(meta.enabled||meta.pause_pending){sync('open');resolveRegion();}else status('Une seule activation, puis votre accompagnement se met à jour automatiquement.');
 })();
