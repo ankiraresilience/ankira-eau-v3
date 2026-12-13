@@ -1,18 +1,22 @@
-MISE À JOUR — 12 décembre 2026
-Versions : Eau 3.23.0 ; Plan72h 4.6.0 ; Mon Ankira 0.13.0 (Alimentation intégrée 3.8.0 inchangée).
+MISE À JOUR — 13 décembre 2026
+Versions : Eau 3.24.0 ; Alimentation 3.10 ; Plan72h 4.7 ; Mon Ankira 0.15.0.
 
-1. Décompressez l'archive correspondant au dépôt. Déposez TOUT le contenu extrait à la racine du dépôt GitHub existant, avec les sous-dossiers. index.html doit rester à la racine du dépôt, sans dossier supplémentaire englobant. Validez le commit et attendez la fin du déploiement GitHub Pages.
-2. Pour Mon Ankira, remplacez aussi le dossier modules complet : il contient Eau et Plan72h intégrés. Les dépôts Eau et Plan72h autonomes se mettent à jour séparément avec leurs archives. Les trois autres dépôts ne sont pas modifiés par cette livraison.
-3. Dans Supabase > SQL Editor, exécutez UNE FOIS le fichier CONFIG_SUPABASE.sql fourni dans Mon Ankira et Eau. Il complète le circuit d'accompagnement V28/V29 existant pour autoriser water_advice. Il ne supprime aucune table ou donnée et ne modifie pas les droits des comptes. Plan72h utilise le type inventory_analysis existant. Si les tables d'accompagnement V28/V29 ne sont pas présentes, le script s'arrête explicitement : installer d'abord ce circuit existant.
-4. Le formulaire conseiller demande l'e-mail d'un compte client déjà autorisé dans Supabase et son code reçu par e-mail. Aucune nouvelle fonction serveur à déployer si ankira-accompagnement V28/V29 est déjà opérationnelle. La configuration publique existante a été reprise ; aucune clé privée n'est incluse.
-5. Ouvrez la PWA en ligne après déploiement et utilisez son mécanisme de mise à jour, puis fermez et rouvrez l'application. Les versions et caches ont changé. Ne videz pas les données du site : elles contiennent les inventaires, réglages et historiques.
-6. Vérifiez un envoi réel au conseiller avec votre compte autorisé, puis sa présence dans le portail administrateur. Les tests de livraison n'ont pas envoyé de demande de production.
+1. Décompressez l'archive de chaque application à mettre à jour.
+2. Dans le dépôt GitHub existant correspondant, remplacez TOUT le contenu extrait, avec les sous-dossiers. index.html reste à la racine du dépôt. Ne déposez ni le ZIP ni un dossier supplémentaire englobant les fichiers.
+3. Pour Mon Ankira, remplacez également le dossier modules complet : il contient les trois versions intégrées. Les dépôts autonomes Eau, Alimentation et Plan72h doivent recevoir leur archive respective.
+4. Attendez la fin du déploiement GitHub Pages. Ouvrez ensuite la PWA en ligne pour installer la mise à jour, fermez puis rouvrez l'application. Les versions et caches PWA ont été actualisés.
+5. Ne videz pas les données du site : les stocks, historiques et préférences sont conservés dans le navigateur. Les modifications de quantités non validées restent des brouillons temporaires ; validez ou annulez avant de quitter.
 
-PARTAGE DES DONNÉES
-Conservez Eau, Plan72h et Mon Ankira sur la même origine HTTPS pour reprendre les stocks. Les modules intégrés garantissent cette origine commune. Un domaine différent ou un autre navigateur possède un stockage distinct. Les demandes au conseiller vont dans Supabase ; la reprise des stocks entre applications reste locale au navigateur.
-Les nouvelles adresses et les nouveaux itinéraires nécessitent une connexion. Aucun trajet à vol d'oiseau n'est présenté comme un trajet routier. Les estimations déjà calculées et enregistrées restent consultables hors connexion.
+Aucun nouveau script SQL ni nouveau service serveur à déployer pour cette livraison. Les configurations des circuits conseiller précédents sont conservées. CONFIG_SUPABASE.sql déjà fourni avec Eau/Mon Ankira concerne uniquement la précédente autorisation water_advice ; inutile de le rejouer s'il a déjà été exécuté.
+Le foyer commun, les réserves et les actions partagées utilisent la même origine HTTPS et le même navigateur. Un autre domaine ou un autre appareil possède un stockage distinct.
 
 MODIFICATIONS
-Eau : réglages d'accompagnement simplifiés ; déclaration du récupérateur dans Eau de pluie ; migration conservatrice ; suivi des filtres dans les équipements ; explication sur les limites du traitement ; suppression visuelle des relevés/analyses du carnet et de la case de résumé du foyer ; navigation sans réactivation automatique d'anciens conseils ; formulaire conseiller authentifié.
-Mon Ankira : bouton Contacter mon conseiller ; bilan carbone dynamique avec potentiel mensuel/annuel et équivalence voiture ; données alimentaires distinctes ; effet collectif selon le nombre d'adhérents ; Eau et Plan72h intégrés mis à jour.
-Plan72h : formulaire conseiller sans code ; rubrique Mieux utiliser avant d'acheter simplifiée ; reprise des réserves Eau ; départ manuel et points de repli vérifiés avant enregistrement ; itinéraires selon transport ; toutes les lignes d'inventaire dans le choix du sac ; quantités prévues supérieures au stock avec avertissement ; historique des pesées masqué mais conservé.
+- Eau, Alimentation, Plan72h : bouton Menu bleu, texte visible, zone de clic d'au moins 44 px, aide avec flèche à la première utilisation. Fermer l'aide ou ouvrir le menu mémorise sa disparition pour ce module sur ce navigateur.
+- À l'entrée de chaque module : une seule occurrence du texte « Le menu « L’essentiel », en haut à gauche, vous guide pour utiliser l’application simplement et efficacement. Une fois les bases maîtrisées, explorez les menus suivants pour aller plus loin, à votre rythme. »
+- Menus regroupés : L'essentiel (Tableau de bord, Mes réserves ou Mon inventaire, Mes actions), Mon autonomie au quotidien, Mon accompagnement, Paramètres & données. Outils spécifiques conservés. Accès rapides aux réserves/inventaire et aux actions depuis l'accueil.
+- Mes actions réutilise les widgets ou liens vers les données natives : six actions Eau, gestes d'économies, missions alimentaires et leurs historiques/reports, étapes de préparation et tests Plan72h. Aucun nouveau résultat réalisé n'est inventé ; les outils canoniques assurent les validations.
+- Eau : champ Budget d'amélioration supprimé. Anciennes valeurs conservées dans les données ; factures, tarifs et calculs d'économies conservés.
+- Alimentation : + et − directement sous l'en-tête du lot ; quantité préparée sans enregistrement ; Valider et Annuler. Confirmation uniquement après vérification de l'écriture. Quantités décimales conservées, minimum zéro, lots à zéro conservés.
+- Les validations rapides sont sérialisées entre onglets par Web Locks, avec repli IndexedDB. Un lot modifié depuis la préparation déclenche une demande de révision ; les modifications des autres lots sont reprises depuis le dernier enregistrement.
+- Navigation interne avec des brouillons : Valider et continuer, Abandonner et continuer ou Rester dans l'inventaire. La fiche détaillée est préparée après cette décision pour éviter de réintroduire l'ancienne quantité. Une correction rapide ne crée pas de repas consommé, perte ou économie.
+- Mon Ankira : accueil et fonctionnalités propres conservés ; modules intégrés, numéro de version et cache mis à jour.
