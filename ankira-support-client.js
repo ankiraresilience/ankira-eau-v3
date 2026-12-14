@@ -1,5 +1,5 @@
 /* ANKIRA : réponses privées. Session OTP en mémoire, aucun document ni message en cache. */
-(()=>{'use strict';
+(()=>{'use strict';if(window.ANKIRA_REQUIRE_EMAIL_CODE!==true)return;
 let session=null,current=null,busy=false,generation=0,pending=new Map(),timer=null;const cfg=window.ANKIRA_BILLS_CONFIG||{},base=String(cfg.url||'').replace(/\/$/,''),key=cfg.key||'';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),el=id=>document.getElementById(id),when=x=>x?new Date(x).toLocaleString('fr-FR'):'Date non renseignée';
 const states={new:'Nouvelle demande',in_progress:'En cours d’analyse',waiting_client:'En attente de votre réponse',done:'Traitée'};

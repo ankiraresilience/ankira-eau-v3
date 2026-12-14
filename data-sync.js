@@ -41,7 +41,7 @@ async function collect(){
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.16.0',eau:'3.25.0',alimentation:'3.11',plan72h:'4.8',messages:'1'};
+  const versions={'mon-ankira':'0.16.0',eau:'3.26.0',alimentation:'3.11',plan72h:'4.8',messages:'1'};
   const source={origin:location.origin,app_version:versions[name]||script.dataset.version||'1'};
   const original={schema:1,application:name,records,source,profile};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
