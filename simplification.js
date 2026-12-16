@@ -21,5 +21,5 @@ const oldEdit=edit;edit=function(k,id){if(k==='stocks'){card.hidden=false;choice
 // Preserve the historic value in state for future use, while calculations use a neutral temporary value.
 const oldRain=renderSimRain;renderSimRain=function(){const old=state.rainUse;try{state.rainUse=0;oldRain();$('rainAdvice').innerHTML='La capacité utile dépend de vos besoins et de la pluie disponible. Comparez vos contenants enregistrés et le potentiel de votre toiture. L’eau de pluie reste une ressource brute : elle n’est pas ajoutée aux réserves potables.'}finally{state.rainUse=old}};
 const oldRender=render;render=function(){const tanks=state.stocks.filter(x=>String(x.id).startsWith('rain-'));if(state.rainInventoryLinked){const cap=tanks.reduce((n,x)=>n+num(x.capacity),0),level=tanks.reduce((n,x)=>n+num(x.volume),0);if(state.tankCapacity!==cap||state.tankLevel!==level){state.tankCapacity=cap;state.tankLevel=level;state.rainOwned=!!tanks.length;save();syncInputs()}$('tankCapacity').readOnly=true;$('tankLevel').readOnly=true;$('tankCapacity').title=$('tankLevel').title='Total de vos récupérateurs : modifiez-les dans Mes réserves.'}oldRender();document.querySelectorAll('[data-go="simulate"],[data-essential-route="simulate"]').forEach(n=>n.remove())};
-window.AnkiraEssential.buildNav();render();
+window.AnkiraEssential?.buildNav();render();
 })();
