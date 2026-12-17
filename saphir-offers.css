@@ -1,0 +1,3 @@
+/* Advisory surfaces; does not grant paid access. */
+.saphir-context,.p72-bag-advice,.advisor-contact{background:linear-gradient(135deg,#0b2442,#183d68 55%,#2f5987)!important;color:#f5f8ff!important;border:1px solid #7194bd!important;box-shadow:inset 0 1px 0 #ffffff25}
+.saphir-context p,.saphir-context h2,.saphir-context h3,.p72-bag-advice p,.p72-bag-advice h3,.advisor-contact h2{color:#f5f8ff!important}.saphir-context>h2::before,.p72-bag-advice>h3::before,.advisor-contact>h2::before{content:"◇ ";color:#b9dcff}
