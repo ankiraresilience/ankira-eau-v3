@@ -32,6 +32,7 @@ async function activate(){
  buttons(true);help(false);
  try{
  const postal=$('pushPostal').value.trim();
+ if(parent!==window&&parent.AnkiraPushSettings){const result=await parent.AnkiraPushSettings.activate(postal);if(!result.confirmed)throw Error(result.error||'Ouvrez Mon foyer pour vérifier les autorisations du téléphone.');status('✓ Notifications activées pour '+postal+'.','success');return;}
  if(!/^\d{5}$/.test(postal))throw Error('Renseignez votre code postal à 5 chiffres.');
 
  if(!navigator.onLine)throw Error('Connexion Internet nécessaire pour activer les notifications.');
@@ -51,7 +52,7 @@ async function activate(){
  status('Étape 3/3 — Enregistrement auprès d’ANKIRA…');
  const {token}=await request('subscribe',{postal,subscription:sub.toJSON(),token:localStorage.getItem('ankira-push-token'),alerts_enabled:true,challenges_enabled:true,advice_enabled:true});
  if(typeof token!=='string'||!token)throw Error('Le serveur n’a pas confirmé votre inscription.');
- localStorage.setItem('ankira-push-postal',postal);localStorage.setItem('ankira-push-token',token);window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));window.dispatchEvent(new Event('ankira-push-activated'));
+ localStorage.setItem('ankira-push-postal',postal);localStorage.setItem('ankira-push-token',token);window.dispatchEvent(new Event('ankira-push-activated'));
  window.AnkiraTelemetry?.stateChanged();window.AnkiraTelemetry?.flush();status('✓ Notifications activées pour '+postal+'. Votre inscription est confirmée.','success');
  }catch(e){status('Activation non confirmée : '+e.message,'error');window.dispatchEvent(new CustomEvent('ankira-push-error',{detail:e.message}));}finally{buttons(false)}
 }
