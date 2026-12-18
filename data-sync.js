@@ -29,6 +29,7 @@ async function messages(){
   req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('messages')){db.close();clearTimeout(t);reject(Error('Messages non lisibles.'));return;}const tx=db.transaction('messages','readonly'),r=tx.objectStore('messages').getAll();tx.oncomplete=()=>{clearTimeout(t);db.close();resolve(r.result)};tx.onerror=()=>{clearTimeout(t);db.close();reject(Error('Lecture des messages impossible.'));};};
  });
 }
+function accompaniment(){const value=read('mon-ankira.priorities.v1');if(!value)return null;return C.clean({schema:1,budget:value.budget??null,minutes:value.minutes??null,drafts:(value.drafts||[]).map((p,slot)=>p?{...p,slot:slot+1,transmission:'Brouillon sélectionné — demande non confirmée'}:null),followed:value.server?.priorities||[],server_revision:value.server?.revision??null})}
 async function collect(){
  const groups=[],usage=read('ankira-usage-device-v1',{})||{},rawProfile=usage.profile||{},common=read('mon-ankira.profile.v1',{})||{};
  const ns=window.AnkiraPushSettings?.state||read('ankira.mon-push-state.v1',{})||{};
@@ -45,9 +46,9 @@ async function collect(){
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.20.0',eau:'3.29.0',alimentation:'3.14',plan72h:'4.12',messages:'1'};
+  const versions={'mon-ankira':'0.34.0',eau:'3.34.0',alimentation:'3.22',plan72h:'4.21.0',messages:'1'};
   const source={origin:location.origin,app_version:name===application?(script.dataset.version||versions[name]||'1'):(versions[name]||'1')};
-  const original={schema:1,application:name,records,source,profile:{...profile,...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
+  const original={schema:1,application:name,records,source,profile:{...profile,...(name==='mon-ankira'?{accompaniment:accompaniment()}:{}),...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
   C.validate(p);groups.push(p);
  }
@@ -87,7 +88,7 @@ el('sync').onclick=()=>void flush(true);
 el('pause').onclick=()=>{try{generation++;controller?.abort();const s=settings();s.enabled=false;s.pendingActivation=false;put(s);ui();}catch(e){say(e.message);}};
 el('delete').onclick=()=>{if(!confirm('Supprimer le dossier complet reçu par Ankira pour cet appareil ? Vos données locales et les demandes envoyées au conseiller sont conservées.'))return;try{generation++;controller?.abort();const s=settings();s.enabled=false;s.pendingActivation=false;s.pendingDelete=true;put(s);ui();schedule(100);}catch(e){say(e.message);}};
 window.addEventListener('storage',e=>{if(e.key===KEY){generation++;controller?.abort();ui();}if(e.key!==ACK)schedule();});
-for(const name of ['online','focus','ankira-eau-saved','ankira-household-changed','ankira-notifications-changed','ankira-push-state-changed'])window.addEventListener(name,()=>schedule());
+for(const name of ['online','focus','ankira-priorities-changed','ankira-eau-saved','ankira-household-changed','ankira-notifications-changed','ankira-push-state-changed'])window.addEventListener(name,()=>schedule());
 document.addEventListener('click',e=>{if(!card.contains(e.target))schedule();});document.addEventListener('change',()=>schedule());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
 setInterval(()=>{if(!document.hidden)schedule(100);},30000);
