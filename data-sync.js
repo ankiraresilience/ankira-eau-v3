@@ -34,8 +34,16 @@ async function collect(){
  const groups=[],usage=read('ankira-usage-device-v1',{})||{},rawProfile=usage.profile||{},common=read('mon-ankira.profile.v1',{})||{};
  const ns=window.AnkiraPushSettings?.state||read('ankira.mon-push-state.v1',{})||{};
  const profile=C.clean({last_activity:read('ankira.activity.v1'),display_name:String(common.display_name||rawProfile.display_name||'').slice(0,100),email:String(common.email||rawProfile.email||'').slice(0,254),postal_code:String(common.postal||localStorage.getItem('ankira-push-postal')||rawProfile.postal_code||'').slice(0,5),identity_verified:false,legacy_usage_id:typeof usage.device_id==='string'?usage.device_id:null,notification_state:{status:String(ns.status||'unknown'),permission:String(ns.permission||'unknown'),postal:String(ns.postal||''),checked_at:ns.checked_at||null,confirmed_at:ns.confirmed_at||null}});
- function waterSummary(w){if(!w||!Array.isArray(w.stocks))return null;const num=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null,pot=w.stocks.filter(x=>x.type==='Eau potable'),known=pot.every(x=>num(x.volume)!==null),liters=pot.reduce((n,x)=>n+(num(x.volume)||0),0),raw=w.stocks.filter(x=>x.type!=='Eau potable').reduce((n,x)=>n+(num(x.volume)||0),0),people=num(w.adults)!==null&&num(w.children)!==null?num(w.adults)+num(w.children):null,daily=people!==null&&num(w.humanLiters)!==null&&num(w.dogs)!==null&&num(w.dogLiters)!==null&&num(w.cats)!==null&&num(w.catLiters)!==null&&num(w.other)!==null?people*num(w.humanLiters)+num(w.dogs)*num(w.dogLiters)+num(w.cats)*num(w.catLiters)+num(w.other):null;
- return {schema:1,demo:w.demo===true,potable_liters:known?liters:null,known_potable_liters:liters,unknown_potable_containers:pot.filter(x=>num(x.volume)===null).length,raw_liters:raw,stock_count:w.stocks.length,daily_liters:daily,autonomy_days:known&&daily>0?liters/daily:null,goal_days:num(w.goal),updated_at:w.updatedAt||null,containers:w.stocks.map(x=>({name:String(x.name||'Contenant'),type:String(x.type||'Qualité inconnue'),volume:num(x.volume)}))};}
+ function waterObjective45(w,pot,raw,daily){
+ const n=x=>Number.isFinite(Number(x))&&Number(x)>=0?Number(x):0;
+ const filters=(w.filters||[]).filter(f=>f.used!==''&&f.used!=null&&n(f.life)>n(f.used)&&n(f.daily)>0);
+ let days=daily>0?pot/daily:null,liters=0;
+ if(daily>0&&raw>0&&filters.length){let lo=days,hi=(pot+Math.min(raw,filters.reduce((s,f)=>s+Math.max(0,n(f.life)-n(f.used)),0)))/daily;for(let i=0;i<60;i++){const mid=(lo+hi)/2,possible=Math.min(raw,filters.reduce((s,f)=>s+Math.min(n(f.life)-n(f.used),n(f.daily)*mid),0));if(pot+possible>=daily*mid-1e-8)lo=mid;else hi=mid;}liters=Math.max(0,lo*daily-pot);}
+ const included=w.includeRawInGoal===true&&liters>0;
+ return {raw_included_in_goal:included,raw_goal_confirmed_at:w.rawGoalConfirmedAt||null,raw_treatable_liters:liters,objective_liters:pot+(included?liters:0),objective_autonomy_days:daily>0?(pot+(included?liters:0))/daily:null};
+}
+function waterSummary(w){if(!w||!Array.isArray(w.stocks))return null;const num=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null,pot=w.stocks.filter(x=>x.type==='Eau potable'),known=pot.every(x=>num(x.volume)!==null),liters=pot.reduce((n,x)=>n+(num(x.volume)||0),0),raw=w.stocks.filter(x=>x.type!=='Eau potable').reduce((n,x)=>n+(num(x.volume)||0),0),people=num(w.adults)!==null&&num(w.children)!==null?num(w.adults)+num(w.children):null,daily=people!==null&&num(w.humanLiters)!==null&&num(w.dogs)!==null&&num(w.dogLiters)!==null&&num(w.cats)!==null&&num(w.catLiters)!==null&&num(w.other)!==null?people*num(w.humanLiters)+num(w.dogs)*num(w.dogLiters)+num(w.cats)*num(w.catLiters)+num(w.other):null;
+ return {...waterObjective45(w,liters,raw,daily),schema:1,demo:w.demo===true,potable_liters:known?liters:null,known_potable_liters:liters,unknown_potable_containers:pot.filter(x=>num(x.volume)===null).length,raw_liters:raw,stock_count:w.stocks.length,daily_liters:daily,autonomy_days:known&&daily>0?liters/daily:null,goal_days:num(w.goal),updated_at:w.updatedAt||null,containers:w.stocks.map(x=>({name:String(x.name||'Contenant'),type:String(x.type||'Qualité inconnue'),volume:num(x.volume)}))};}
  for(const [name,keys]of Object.entries(C.keys)){
   const records=Object.create(null);let present=false;
   for(const key of keys){let value;
@@ -46,7 +54,7 @@ async function collect(){
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.41.0',eau:'3.37.0',alimentation:'3.29.0',plan72h:'4.25.0',messages:'1'};
+  const versions={'mon-ankira':'0.45.0',eau:'3.38.0',alimentation:'3.30.0',plan72h:'4.28.0',messages:'1'};
   const source={origin:location.origin,app_version:name===application?(script.dataset.version||versions[name]||'1'):(versions[name]||'1')};
   const original={schema:1,application:name,records,source,profile:{...profile,...(name==='mon-ankira'?{accompaniment:accompaniment()}:{}),...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
