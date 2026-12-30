@@ -54,7 +54,7 @@ function waterSummary(w){if(!w||!Array.isArray(w.stocks))return null;const num=x
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.48.0',eau:'3.40.1',alimentation:'3.32.0',plan72h:'4.30.0',messages:'1'};
+  const versions={'mon-ankira':'0.51.0',eau:'3.41.0',alimentation:'3.35.0',plan72h:'4.33.0',messages:'1'};
   const source={origin:location.origin,app_version:name===application?(script.dataset.version||versions[name]||'1'):(versions[name]||'1')};
   const original={schema:1,application:name,records,source,profile:{...profile,...(name==='mon-ankira'?{accompaniment:accompaniment()}:{}),...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
