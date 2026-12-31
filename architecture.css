@@ -2,3 +2,12 @@
 
 /* Inactive Saphir answers are concealed in screen previews and excluded from print. */
 @media print{[data-saphir-blurred=true]{display:none!important}}
+
+/* V0.52 — same line icon grammar across the three modules. */
+#nav .arch-group summary{justify-content:flex-start;align-items:center;gap:9px;min-height:44px}
+#nav .arch-group summary::after{margin-left:auto;flex:none}
+#nav .arch-title{flex:1;min-width:0}
+.arch-icon,.saphir-nav-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.arch-icon-0{color:#80dcc5}.arch-icon-1{color:#80c9ef}.arch-icon-2,#nav .saphir-nav-icon{color:#b8dfff}
+.saphir-access-banner .arch-icon-2{color:#1765a0}.sidebar .brand img{background:transparent!important;object-fit:contain!important;border:0!important;box-shadow:none!important}
+.sidebar .brand img.arch-mascot-fallback{border-radius:12px}
