@@ -1,14 +1,17 @@
 /* ANKIRA EAU PWA — v3.18.0. Increment VERSION at every published update. */
-const VERSION = '3.42.0';
+const VERSION = '3.43.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'ankira-eau-pwa:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
 const entry = new URL('index.html', SCOPE).href;
-const assets = ['urgence.js','urgence.css','saphir-access.js','architecture.js','architecture.css','mascotte-module.webp','activity.js','advisor-experience.js','./saphir-offers.css','./priority-link.js','quick-economies.js','auto-update.js','selected-impact.js','welcome-tips.js','repere-navigation.js','device-advisor-client.js','advisor-otp.js','simplification.js','data-contract.js','data-sync.js','essential-navigation.js','advisor-service.js','water-final.js','ankira-notifications.js','dashboard-overview.js','water-navigation.js','actions-surface.js','ui-cleanup.js','ankira-household.js','ankira-household.css','ankira-support-client.js','index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
+const assets = ['visual-53.css','visual-53.js','ankira-water.webp','ankira-hero.webp','urgence.js','urgence.css','saphir-access.js','architecture.js','architecture.css','mascotte-module.webp','activity.js','advisor-experience.js','./saphir-offers.css','./priority-link.js','quick-economies.js','auto-update.js','selected-impact.js','welcome-tips.js','repere-navigation.js','device-advisor-client.js','advisor-otp.js','simplification.js','data-contract.js','data-sync.js','essential-navigation.js','advisor-service.js','water-final.js','ankira-notifications.js','dashboard-overview.js','water-navigation.js','actions-surface.js','ui-cleanup.js','ankira-household.js','ankira-household.css','ankira-support-client.js','index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
+
+const REQUIRED53={"index.html":["3.43.0","visual-53.css","visual-53.js"],"visual-53.css":["ak-visual53","ak-nav53"],"visual-53.js":["ankira.apparence.v1","ak-nav53"],"architecture.js":["Mes objectifs par horizon","Autonomie retenue pour mon objectif"]};
+async function verifyVisual53(cache){for(const [file,markers] of Object.entries(REQUIRED53)){const response=await cache.match(new URL(file,self.registration.scope));const source=response?await response.text():'';if(!markers.every(marker=>source.includes(marker)))throw Error('Version visuelle incomplète : '+file)}}
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache = await caches.open(CACHE);
-    await cache.addAll(assets.map(url=>new Request(url,{cache:'reload'})));
+    try{await cache.addAll(assets.map(url=>new Request(url,{cache:'reload'})));await verifyVisual53(cache);}catch(err){await caches.delete(CACHE);throw err}
   })());
 });
 self.addEventListener('activate', event => {
